@@ -1,0 +1,25 @@
+{
+  "name": "ostinato",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "OSTINATO — a procedural instrument for psychedelic electronic composition. Jellyfish Lake Instruments.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview --port 8671 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "diversity": "node tools/diversity.ts",
+    "render": "node tools/render.ts",
+    "evaluate": "node tools/evaluate.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="OSTINATO — a procedural instrument for psychedelic electronic composition. Jellyfish Lake Instruments." />
+  <meta name="color-scheme" content="dark" />
+  <title>OSTINATO — Jellyfish Lake Instruments</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b1e1c'/%3E%3Cpath d='M6 20c3-8 7-8 10 0s7 8 10 0' fill='none' stroke='%23d9a35b' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <p class="maker">Jellyfish Lake Instruments</p>
+      <h1 class="wordmark">OSTINATO</h1>
+      <p class="subtitle">Studies in Repetition and Variation</p>
+      <p class="motto" aria-hidden="true">Repetition. Memory. Movement. Space.</p>
+    </header>
+
+    <main class="instrument">
+      <section class="panel controls" aria-labelledby="controls-h">
+        <h2 id="controls-h" class="panel-h">Parameters</h2>
+
+        <fieldset class="field">
+          <legend>Root</legend>
+          <div class="roots" id="roots" role="radiogroup" aria-label="Root key"></div>
+        </fieldset>
+
+        <div class="field">
+          <label for="scale">Scale / mode</label>
+          <select id="scale"></select>
+        </div>
+
+        <fieldset class="field">
+          <legend>Duration</legend>
+          <div class="chips" id="durations" role="radiogroup" aria-label="Duration presets"></div>
+          <div class="custom-dur">
+            <label for="dur-custom">Custom (m:ss)</label>
+            <input id="dur-custom" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="7:30" aria-describedby="dur-help" />
+            <span id="dur-help" class="hint">1:00 – 30:00</span>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Musical character</legend>
+          <div class="characters" id="characters" role="radiogroup" aria-label="Musical character"></div>
+        </fieldset>
+
+        <div class="field seed-field">
+          <label for="seed">Seed</label>
+          <div class="seed-row">
+            <input id="seed" autocomplete="off" spellcheck="false" aria-describedby="seed-help" />
+            <button type="button" id="seed-new" class="ghost" title="Propose a new random seed (does not render)">New</button>
+            <button type="button" id="seed-copy" class="ghost" title="Copy seed">Copy</button>
+            <button type="button" id="seed-last" class="ghost" title="Restore the seed of the last rendered piece" disabled>Last</button>
+          </div>
+          <p id="seed-help" class="hint">The same seed with the same parameters and engine version recomposes the same piece.</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="btn-new" class="primary">Compose new piece</button>
+          <button type="button" id="btn-render" class="secondary">Render this seed</button>
+          <p class="hint" id="action-help">“Compose new piece” draws a fresh seed first; “Render this seed” uses the seed shown above exactly.</p>
+        </div>
+      </section>
+
+      <section class="panel stage" aria-labelledby="stage-h">
+        <h2 id="stage-h" class="visually-hidden">Piece</h2>
+
+        <div id="empty" class="empty">
+          <p>Choose a key, a length and (optionally) a character, then compose.</p>
+          <p class="hint">Everything is generated and rendered in this browser: composition, synthesis, mixing and mastering. Nothing is uploaded.</p>
+        </div>
+
+        <div id="progress" class="progress" hidden aria-live="polite">
+          <div class="progress-head">
+            <span id="progress-label">Preparing…</span>
+            <span id="progress-pct" class="mono">0%</span>
+          </div>
+          <div class="bar" role="progressbar" aria-labelledby="progress-label" aria-valuemin="0" aria-valuemax="100" id="progress-bar"><div class="fill" id="progress-fill"></div></div>
+          <ol class="stages" id="stages"></ol>
+          <button type="button" id="btn-cancel" class="ghost">Cancel</button>
+        </div>
+
+        <div id="error" class="error" role="alert" hidden></div>
+
+        <article id="piece" class="piece" hidden>
+          <header class="piece-head">
+            <h2 id="title" class="title"></h2>
+            <p id="subtitle" class="piece-sub"></p>
+          </header>
+
+          <div class="viz-wrap">
+            <canvas id="viz" class="viz" aria-label="Arrangement, loudness and waveform of the rendered master" role="img"></canvas>
+          </div>
+
+          <div class="transport" role="group" aria-label="Playback">
+            <button type="button" id="t-play" class="round" aria-label="Play">▶</button>
+            <button type="button" id="t-stop" class="ghost" aria-label="Stop">■</button>
+            <button type="button" id="t-restart" class="ghost" aria-label="Restart">⟲</button>
+            <span class="mono time" id="t-elapsed">0:00</span>
+            <input type="range" id="t-seek" min="0" max="1000" value="0" step="1" aria-label="Seek" />
+            <span class="mono time" id="t-remaining">-0:00</span>
+            <label class="vol"><span class="visually-hidden">Playback volume</span>
+              <input type="range" id="t-vol" min="0" max="100" value="80" aria-label="Playback volume (does not affect the export)" />
+            </label>
+          </div>
+          <audio id="audio" preload="auto"></audio>
+
+          <div class="downloads">
+            <a id="dl-wav" class="button primary" download>Download master WAV</a>
+            <a id="dl-json" class="button secondary" download>Composition JSON</a>
+            <a id="dl-midi" class="button secondary" download>MIDI</a>
+            <button type="button" id="btn-stems" class="secondary">Render stems…</button>
+          </div>
+          <div id="stems" class="stems" hidden></div>
+
+          <div class="info-grid">
+            <section class="info" aria-labelledby="music-h">
+              <h3 id="music-h">Music</h3>
+              <dl id="info-music"></dl>
+            </section>
+            <section class="info" aria-labelledby="meas-h">
+              <h3 id="meas-h">Measured master</h3>
+              <dl id="info-measured"></dl>
+            </section>
+          </div>
+
+          <details class="details">
+            <summary>Form &amp; orchestration</summary>
+            <div id="info-form"></div>
+          </details>
+          <details class="details">
+            <summary>Mixing &amp; mastering decisions</summary>
+            <div id="info-master"></div>
+          </details>
+          <details class="details">
+            <summary>Diagnostics</summary>
+            <div id="info-diag"></div>
+          </details>
+        </article>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>OSTINATO <span id="engine-version"></span></span>
+      <span>48 kHz · 24-bit · stereo</span>
+      <span>Jellyfish Lake Instruments</span>
+    </footer>
+  </div>
+  <script type="module" src="./src/ui/main.ts"></script>
+</body>
+</html>

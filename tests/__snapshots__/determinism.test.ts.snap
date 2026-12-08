@@ -1,0 +1,9 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`determinism > the PRNG is stable across releases (golden values) 1`] = `
+[
+  4000748158,
+  765169045,
+  3444407678,
+]
+`;
